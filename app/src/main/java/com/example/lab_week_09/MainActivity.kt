@@ -22,6 +22,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import androidx.navigation.NavType
 import com.example.lab_week_09.ui.theme.*
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -50,8 +51,8 @@ fun App(navController: NavHostController) {
         startDestination = "home"
     ) {
         composable("home") {
-            HomeScreen { listString ->
-                navController.navigate("resultContent/?listData=$listString")
+            HomeScreen { jsonString ->
+                navController.navigate("resultContent/?listData=$jsonString")
             }
         }
         composable(
@@ -62,6 +63,7 @@ fun App(navController: NavHostController) {
         }
     }
 }
+
 
 // -----------------------------
 // 🏠 Home Screen
@@ -174,63 +176,81 @@ fun HomeScreen(navigateToResult: (String) -> Unit) {
             Student("Tono")
         )
     }
+    val snackbarHostState = remember { SnackbarHostState() }
+    val coroutineScope = rememberCoroutineScope()
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp)
-    ) {
-        Text(
-            text = "List of Names",
-            style = MaterialTheme.typography.headlineSmall
-        )
+    Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = "List of Names",
+                style = MaterialTheme.typography.headlineSmall
+            )
 
-        Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
-        OutlinedTextField(
-            value = name,
-            onValueChange = { name = it },
-            label = { Text("Enter a name") },
-            modifier = Modifier.fillMaxWidth(),
-        )
+            OutlinedTextField(
+                value = name,
+                onValueChange = { name = it },
+                label = { Text("Enter a name") },
+                modifier = Modifier.fillMaxWidth()
+            )
 
-        Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
-        Button(
-            onClick = {
-                if (name.isNotBlank()) {
-                    students.add(Student(name))
-                    name = ""
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Button(
+                    onClick = {
+                        if (name.isNotBlank()) {
+                            students.add(Student(name))
+                            name = ""
+                        } else {
+                            coroutineScope.launch {
+                                snackbarHostState.showSnackbar("Please enter a name before submitting.")
+                            }
+                        }
+                    },
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text("Submit")
                 }
-            },
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text("Submit")
-        }
 
-        Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.width(8.dp))
 
-        // ✅ Daftar nama muncul di sini
-        StudentList(students)
+                Button(
+                    onClick = {
+                        val jsonString = students.joinToString(
+                            prefix = "[",
+                            postfix = "]",
+                            separator = ", "
+                        ) { "\"${it.name}\"" }
 
-        Spacer(modifier = Modifier.height(16.dp))
+                        navigateToResult(jsonString)
+                    },
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text("Finish")
+                }
+            }
 
-        Button(
-            onClick = {
-                val jsonString = students.joinToString(
-                    prefix = "[",
-                    postfix = "]",
-                    separator = ", "
-                ) { "\"${it.name}\"" }
+            Spacer(modifier = Modifier.height(16.dp))
 
-                navigateToResult(jsonString)
-            },
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text("Finish")
+            // ✅ Daftar nama muncul di sini
+            StudentList(students)
         }
     }
 }
+
 
 
 @Composable
