@@ -16,11 +16,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.lab_week_09.ui.theme.LAB_WEEK_09Theme
+import com.example.lab_week_09.ui.theme.*
 
-// ======================================================
-// ✅ MAIN ACTIVITY
-// ======================================================
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -30,7 +27,6 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    // 🔹 Tidak perlu kirim data manual — sudah pakai State
                     Home()
                 }
             }
@@ -47,11 +43,9 @@ data class Student(
 
 // ======================================================
 // ✅ COMPOSABLE: HOME (Parent)
-// - Mengontrol State & Event
 // ======================================================
 @Composable
 fun Home() {
-    // 🔹 State list untuk daftar Student
     val listData = remember {
         mutableStateListOf(
             Student("Tanu"),
@@ -60,10 +54,8 @@ fun Home() {
         )
     }
 
-    // 🔹 State untuk input field
     var inputField = remember { mutableStateOf(Student("")) }
 
-    // 🔹 Panggil child composable: HomeContent
     HomeContent(
         listData = listData,
         inputField = inputField.value,
@@ -73,7 +65,7 @@ fun Home() {
         onButtonClick = {
             if (inputField.value.name.isNotBlank()) {
                 listData.add(inputField.value)
-                inputField.value = Student("") // reset field setelah input
+                inputField.value = Student("") // reset
             }
         }
     )
@@ -81,7 +73,6 @@ fun Home() {
 
 // ======================================================
 // ✅ COMPOSABLE: HOME CONTENT (Child)
-// - Menampilkan UI dan menerima event dari parent
 // ======================================================
 @Composable
 fun HomeContent(
@@ -90,26 +81,22 @@ fun HomeContent(
     onInputValueChange: (String) -> Unit,
     onButtonClick: () -> Unit
 ) {
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        // 🔹 Bagian input dan button
+    LazyColumn {
+        // 🔹 Bagian input
         item {
             Column(
                 modifier = Modifier
                     .padding(16.dp)
-                    .fillMaxWidth(),
+                    .fillMaxSize(),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text(
-                    text = stringResource(id = R.string.enter_item),
-                    style = MaterialTheme.typography.titleMedium
+                // 🔸 Gunakan UI Element dari Elements.kt
+                OnBackgroundTitleText(
+                    text = stringResource(id = R.string.enter_item)
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                // 🔹 Input Field
                 TextField(
                     value = inputField.name,
                     onValueChange = { onInputValueChange(it) },
@@ -120,28 +107,24 @@ fun HomeContent(
 
                 Spacer(modifier = Modifier.height(12.dp))
 
-                // 🔹 Tombol Submit
-                Button(
-                    onClick = { onButtonClick() },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(text = stringResource(id = R.string.button_click))
-                }
+                // 🔸 Gunakan tombol custom
+                PrimaryTextButton(
+                    text = stringResource(id = R.string.button_click),
+                    onClick = { onButtonClick() }
+                )
             }
         }
 
-        // 🔹 Tampilkan daftar Student (RecyclerView versi Compose)
+        // 🔹 Daftar item
         items(listData) { item ->
             Column(
                 modifier = Modifier
                     .padding(vertical = 4.dp)
-                    .fillMaxWidth(),
+                    .fillMaxSize(),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text(
-                    text = item.name,
-                    style = MaterialTheme.typography.bodyLarge
-                )
+                // 🔸 Gunakan ItemText themed
+                OnBackgroundItemText(text = item.name)
             }
         }
     }
